@@ -21,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -220,13 +221,23 @@ private fun BackgroundSection(
         Text(
             text = stringResource(R.string.config_background_opacity, background.opacityPercent),
         )
-        Slider(
-            value = background.opacityPercent.toFloat(),
-            onValueChange = { onChange(background.copy(opacityPercent = it.toInt())) },
-            valueRange = minOpacity..maxOpacity,
+        val opacity = background.opacityPercent.toFloat()
+        val opacityState = rememberSliderState(
+            value = opacity,
             // Dix crans de 10 % : assez fin pour doser, assez grossier pour être reproductible
             // au doigt, et l'étiquette au-dessus donne la valeur exacte.
             steps = OPACITY_STEPS,
+            trackRange = minOpacity..maxOpacity,
+        )
+        // Les options restent la source de vérité : l'état du curseur s'y recale si elles
+        // changent par un autre chemin que le glissement.
+        LaunchedEffect(opacity) { opacityState.value = opacity }
+        Slider(
+            state = opacityState,
+            onValueChange = {
+                opacityState.value = it
+                onChange(background.copy(opacityPercent = it.toInt()))
+            },
         )
     }
 
